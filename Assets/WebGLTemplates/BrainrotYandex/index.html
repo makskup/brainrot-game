@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+  <title>{{{ PRODUCT_NAME }}}</title>
+  <link rel="icon" href="data:,">
+  <meta name="viewport" content="width=device-width, height=device-height, initial-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <script>
+    (function (window, document) {
+      function loadScript(src) {
+        return new Promise(function (resolve, reject) {
+          const existing = document.querySelector('script[data-brainrot-yandex-sdk="' + src + '"]');
+          if (existing) {
+            if (window.YaGames) {
+              resolve();
+              return;
+            }
+            existing.addEventListener("load", resolve, { once: true });
+            existing.addEventListener("error", reject, { once: true });
+            return;
+          }
+
+          const script = document.createElement("script");
+          script.src = src;
+          script.async = true;
+          script.dataset.brainrotYandexSdk = src;
+          script.onload = function () {
+            if (window.YaGames) {
+              resolve();
+            } else {
+              reject(new Error("YaGames is unavailable"));
+            }
+          };
+          script.onerror = function () { reject(new Error("Failed to load " + src)); };
+          document.head.appendChild(script);
+        });
+      }
+
+      window.brainrotLoadYandexSdk = function () {
+        if (window.YaGames) {
+          return Promise.resolve();
+        }
+        if (!window.brainrotYandexSdkScriptPromise) {
+          window.brainrotYandexSdkScriptPromise = loadScript("/sdk.js");
+        }
+        return window.brainrotYandexSdkScriptPromise;
+      };
+
+      window.brainrotYandexInitPromise = window.brainrotLoadYandexSdk()
+        .then(function () { return window.YaGames.init(); })
+        .then(function (sdk) {
+          window.ysdk = sdk;
+          return sdk;
+        })
+        .catch(function (error) {
+          console.warn("Yandex SDK is unavailable in local mode:", error && error.message ? error.message : error);
+          return null;
+        });
+    })(window, document);
+  </script>
+  <style>
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #101114;
+      font-family: Arial, sans-serif;
+      touch-action: none;
+      overscroll-behavior: none;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    #app {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background:
+        radial-gradient(circle at 30% 0%, rgba(94, 216, 144, 0.16), transparent 32%),
+        radial-gradient(circle at 80% 100%, rgba(255, 206, 87, 0.12), transparent 30%),
+        linear-gradient(180deg, #17191d 0%, #101114 100%);
+    }
+
+    #frame {
+      position: relative;
+      width: 100vw;
+      height: calc(100vw * 9 / 16);
+      max-width: calc(100vh * 16 / 9);
+      max-height: 100vh;
+      aspect-ratio: 16 / 9;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #000;
+      box-shadow: 0 24px 80px rgba(0, 0, 0, 0.38);
+    }
+
+    #unity-canvas {
+      width: 100%;
+      height: 100%;
+      background: #000;
+      outline: none;
+      cursor: default !important;
+    }
+
+    #loading {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 16px;
+      color: #f7fff5;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      background: linear-gradient(180deg, rgba(16, 17, 20, 0.15), rgba(16, 17, 20, 0.8));
+      pointer-events: none;
+    }
+
+    #loading.hidden {
+      display: none;
+    }
+
+    #loading-bar {
+      width: min(320px, 60vw);
+      height: 8px;
+      border-radius: 999px;
+      overflow: hidden;
+      background: rgba(255, 255, 255, 0.18);
+    }
+
+    #loading-fill {
+      width: 0%;
+      height: 100%;
+      background: linear-gradient(90deg, #62d884 0%, #ffce57 100%);
+    }
+  </style>
+</head>
+<body>
+  <div id="app">
+    <div id="frame">
+      <canvas id="unity-canvas" tabindex="-1"></canvas>
+      <div id="loading">
+        <div id="loading-label">Загрузка</div>
+        <div id="loading-bar">
+          <div id="loading-fill"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    document.addEventListener("contextmenu", function (event) { event.preventDefault(); });
+    document.addEventListener("dragstart", function (event) { event.preventDefault(); });
+
+    const canvas = document.querySelector("#unity-canvas");
+    const loading = document.querySelector("#loading");
+    const loadingFill = document.querySelector("#loading-fill");
+    const buildUrl = "Build";
+    const loaderUrl = buildUrl + "/{{{ LOADER_FILENAME }}}";
+
+    function keepDefaultCursor() {
+      canvas.style.setProperty("cursor", "default", "important");
+    }
+
+    keepDefaultCursor();
+    new MutationObserver(keepDefaultCursor).observe(canvas, { attributes: true, attributeFilter: ["style"] });
+
+    const config = {
+      dataUrl: buildUrl + "/{{{ DATA_FILENAME }}}",
+      frameworkUrl: buildUrl + "/{{{ FRAMEWORK_FILENAME }}}",
+      codeUrl: buildUrl + "/{{{ CODE_FILENAME }}}",
+#if MEMORY_FILENAME
+      memoryUrl: buildUrl + "/{{{ MEMORY_FILENAME }}}",
+#endif
+#if SYMBOLS_FILENAME
+      symbolsUrl: buildUrl + "/{{{ SYMBOLS_FILENAME }}}",
+#endif
+      streamingAssetsUrl: "StreamingAssets",
+      companyName: "{{{ COMPANY_NAME }}}",
+      productName: "{{{ PRODUCT_NAME }}}",
+      productVersion: "{{{ PRODUCT_VERSION }}}",
+      matchWebGLToCanvasSize: true
+    };
+
+    const script = document.createElement("script");
+    script.src = loaderUrl;
+    script.async = true;
+    script.onload = function () {
+      createUnityInstance(canvas, config, function (progress) {
+        loadingFill.style.width = Math.round(progress * 100) + "%";
+      }).then(function (unityInstance) {
+        window.unityInstance = unityInstance;
+        keepDefaultCursor();
+        loading.classList.add("hidden");
+      }).catch(function (message) {
+        alert(message);
+      });
+    };
+    document.body.appendChild(script);
+  </script>
+</body>
+</html>

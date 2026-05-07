@@ -1,0 +1,37 @@
+# Unity generated cache
+[Ll]ibrary/
+[Tt]emp/
+[Oo]bj/
+[Bb]uilds/
+[Ll]ogs/
+[Uu]ser[Ss]ettings/
+
+# IDE/editor files
+.vs/
+.vscode/
+.idea/
+*.csproj
+*.sln
+*.suo
+*.user
+*.userprefs
+*.pidb
+*.booproj
+*.svd
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Local smoke-test output
+Build/chrome-smoke-profile/
+Build/chrome-smoke-profile-adlabels/
+Build/smoke-*.png
+Build/*.log
+Build/*.hashes
+
+# Keep the Yandex-ready build artifacts.
+!Build/
+!Build/Yandex/
+!Build/Yandex/**
+!Build/Brainrot-Yandex-upload.zip
