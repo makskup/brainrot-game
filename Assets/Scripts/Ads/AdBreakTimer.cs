@@ -8,7 +8,7 @@ public class AdBreakTimer : MonoBehaviour
 
     [Header("Interstitial timer")]
     [SerializeField] private float interval = 180f;
-    [SerializeField] private float warningSeconds = 0f;
+    [SerializeField] private float warningSeconds = 2f;
 
     [Header("Overlay")]
     [SerializeField] private CanvasGroup adsOverlay;
@@ -71,6 +71,16 @@ public class AdBreakTimer : MonoBehaviour
         if (!adWaitingForAction || sequenceRunning)
             return;
 
+        StartInterstitialSequence();
+    }
+
+    private void StartInterstitialSequence()
+    {
+        if (sequenceRunning)
+            return;
+
+        sequenceRunning = true;
+        adWaitingForAction = false;
         StartCoroutine(InterstitialRoutine());
     }
 
@@ -79,11 +89,9 @@ public class AdBreakTimer : MonoBehaviour
         if (AdManager.Instance == null)
         {
             ResetTimer();
+            sequenceRunning = false;
             yield break;
         }
-
-        sequenceRunning = true;
-        adWaitingForAction = false;
 
         timeScaleBeforeAd = Time.timeScale;
         Time.timeScale = 0f;
@@ -91,18 +99,14 @@ public class AdBreakTimer : MonoBehaviour
         if (AudioManager.Instance != null)
             AudioManager.Instance.MuteAll(true);
 
-        bool showWarning = warningSeconds > 0.01f;
-        if (showWarning)
+        SetOverlay(true);
+
+        for (int value = Mathf.CeilToInt(warningSeconds); value > 0; value--)
         {
-            SetOverlay(true);
+            if (timerText != null)
+                timerText.text = GetWarningText(value);
 
-            for (int value = Mathf.CeilToInt(warningSeconds); value > 0; value--)
-            {
-                if (timerText != null)
-                    timerText.text = GetWarningText(value);
-
-                yield return new WaitForSecondsRealtime(1f);
-            }
+            yield return new WaitForSecondsRealtime(1f);
         }
 
         bool adClosed = false;
