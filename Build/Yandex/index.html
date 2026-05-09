@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
-  <title>Brainrot</title>
+  <title>&#1048;&#1090;&#1072;&#1083;&#1100;&#1103;&#1085;&#1089;&#1082;&#1080;&#1077; &#1052;&#1077;&#1084;&#1099; &#1041;&#1088;&#1077;&#1081;&#1085;&#1088;&#1086;&#1090;: &#1052;&#1077;&#1088;&#1076;&#1078;</title>
   <link rel="icon" href="data:,">
   <meta name="viewport" content="width=device-width, height=device-height, initial-scale=1.0, user-scalable=no, viewport-fit=cover">
   <meta name="mobile-web-app-capable" content="yes">
@@ -165,7 +165,9 @@
     const loading = document.querySelector("#loading");
     const loadingFill = document.querySelector("#loading-fill");
     const buildUrl = "Build";
-    const loaderUrl = buildUrl + "/Yandex.loader.js";
+    const buildVersion = new URLSearchParams(window.location.search).get("build") || "2.0";
+    const buildQuery = "?v=" + encodeURIComponent(buildVersion);
+    const loaderUrl = buildUrl + "/Yandex.loader.js" + buildQuery;
 
     function keepDefaultCursor() {
       canvas.style.setProperty("cursor", "default", "important");
@@ -175,12 +177,12 @@
     new MutationObserver(keepDefaultCursor).observe(canvas, { attributes: true, attributeFilter: ["style"] });
 
     const config = {
-      dataUrl: buildUrl + "/Yandex.data.unityweb",
-      frameworkUrl: buildUrl + "/Yandex.framework.js.unityweb",
-      codeUrl: buildUrl + "/Yandex.wasm.unityweb",
+      dataUrl: buildUrl + "/Yandex.data.unityweb" + buildQuery,
+      frameworkUrl: buildUrl + "/Yandex.framework.js.unityweb" + buildQuery,
+      codeUrl: buildUrl + "/Yandex.wasm.unityweb" + buildQuery,
       streamingAssetsUrl: "StreamingAssets",
       companyName: "Max",
-      productName: "Brainrot",
+      productName: "\u0418\u0442\u0430\u043B\u044C\u044F\u043D\u0441\u043A\u0438\u0435 \u041C\u0435\u043C\u044B \u0411\u0440\u0435\u0439\u043D\u0440\u043E\u0442: \u041C\u0435\u0440\u0434\u0436",
       productVersion: "2.0",
       matchWebGLToCanvasSize: true
     };
